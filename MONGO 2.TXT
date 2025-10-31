@@ -1,0 +1,485 @@
+gescoe@gescoe-OptiPlex-3010:~$ mongo
+MongoDB shell version v3.6.3
+connecting to: mongodb://127.0.0.1:27017
+MongoDB server version: 3.6.3
+Server has startup warnings: 
+2025-09-23T16:58:54.925+0530 I STORAGE  [initandlisten] 
+2025-09-23T16:58:54.925+0530 I STORAGE  [initandlisten] ** WARNING: Using the XFS filesystem is strongly recommended with the WiredTiger storage engine
+2025-09-23T16:58:54.925+0530 I STORAGE  [initandlisten] **          See http://dochub.mongodb.org/core/prodnotes-filesystem
+2025-09-24T10:40:45.265+0530 I CONTROL  [initandlisten] 
+2025-09-24T10:40:45.265+0530 I CONTROL  [initandlisten] ** WARNING: Access control is not enabled for the database.
+2025-09-24T10:40:45.265+0530 I CONTROL  [initandlisten] **          Read and write access to data and configuration is unrestricted.
+2025-09-24T10:40:45.265+0530 I CONTROL  [initandlisten] 
+> use TEB-46
+switched to db TEB-46
+> db.students.insertMany([
+...   { roll_no: 101, name: "Alice", branch: "CSE", marks: 85 },
+...   { roll_no: 102, name: "Bob", branch: "ECE", marks: 78 },
+...   { roll_no: 103, name: "Charlie", branch: "CSE", marks: 92 },
+...   { roll_no: 104, name: "David", branch: "EEE", marks: 69 },
+...   { roll_no: 105, name: "Eve", branch: "CSE", marks: 74 },
+...   { roll_no: 106, name: "Frank", branch: "ECE", marks: 88 },
+...   { roll_no: 107, name: "Grace", branch: "EEE", marks: 80 },
+...   { roll_no: 108, name: "Hannah", branch: "CSE", marks: 91 }
+... ])
+{
+	"acknowledged" : true,
+	"insertedIds" : [
+		ObjectId("68d3842654be54f06df6ed6d"),
+		ObjectId("68d3842654be54f06df6ed6e"),
+		ObjectId("68d3842654be54f06df6ed6f"),
+		ObjectId("68d3842654be54f06df6ed70"),
+		ObjectId("68d3842654be54f06df6ed71"),
+		ObjectId("68d3842654be54f06df6ed72"),
+		ObjectId("68d3842654be54f06df6ed73"),
+		ObjectId("68d3842654be54f06df6ed74")
+	]
+}
+> 
+> db.students.find()
+{ "_id" : ObjectId("68d3842654be54f06df6ed6d"), "roll_no" : 101, "name" : "Alice", "branch" : "CSE", "marks" : 85 }
+{ "_id" : ObjectId("68d3842654be54f06df6ed6e"), "roll_no" : 102, "name" : "Bob", "branch" : "ECE", "marks" : 78 }
+{ "_id" : ObjectId("68d3842654be54f06df6ed6f"), "roll_no" : 103, "name" : "Charlie", "branch" : "CSE", "marks" : 92 }
+{ "_id" : ObjectId("68d3842654be54f06df6ed70"), "roll_no" : 104, "name" : "David", "branch" : "EEE", "marks" : 69 }
+{ "_id" : ObjectId("68d3842654be54f06df6ed71"), "roll_no" : 105, "name" : "Eve", "branch" : "CSE", "marks" : 74 }
+{ "_id" : ObjectId("68d3842654be54f06df6ed72"), "roll_no" : 106, "name" : "Frank", "branch" : "ECE", "marks" : 88 }
+{ "_id" : ObjectId("68d3842654be54f06df6ed73"), "roll_no" : 107, "name" : "Grace", "branch" : "EEE", "marks" : 80 }
+{ "_id" : ObjectId("68d3842654be54f06df6ed74"), "roll_no" : 108, "name" : "Hannah", "branch" : "CSE", "marks" : 91 }
+> 
+> 
+> db.students.find({ branch: "CSE" })
+{ "_id" : ObjectId("68d3842654be54f06df6ed6d"), "roll_no" : 101, "name" : "Alice", "branch" : "CSE", "marks" : 85 }
+{ "_id" : ObjectId("68d3842654be54f06df6ed6f"), "roll_no" : 103, "name" : "Charlie", "branch" : "CSE", "marks" : 92 }
+{ "_id" : ObjectId("68d3842654be54f06df6ed71"), "roll_no" : 105, "name" : "Eve", "branch" : "CSE", "marks" : 74 }
+{ "_id" : ObjectId("68d3842654be54f06df6ed74"), "roll_no" : 108, "name" : "Hannah", "branch" : "CSE", "marks" : 91 }
+> 
+> 
+> db.students.find({ marks: { $gt: 80 } })
+{ "_id" : ObjectId("68d3842654be54f06df6ed6d"), "roll_no" : 101, "name" : "Alice", "branch" : "CSE", "marks" : 85 }
+{ "_id" : ObjectId("68d3842654be54f06df6ed6f"), "roll_no" : 103, "name" : "Charlie", "branch" : "CSE", "marks" : 92 }
+{ "_id" : ObjectId("68d3842654be54f06df6ed72"), "roll_no" : 106, "name" : "Frank", "branch" : "ECE", "marks" : 88 }
+{ "_id" : ObjectId("68d3842654be54f06df6ed74"), "roll_no" : 108, "name" : "Hannah", "branch" : "CSE", "marks" : 91 }
+> 
+> 
+> db.students.find({ roll_no: 103 })
+{ "_id" : ObjectId("68d3842654be54f06df6ed6f"), "roll_no" : 103, "name" : "Charlie", "branch" : "CSE", "marks" : 92 }
+> 
+> 
+> db.students.aggregate([
+...   {
+...     $group: {
+...       _id: "$branch",
+...       averageMarks: { $avg: "$marks" }
+...     }
+...   }
+... ])
+{ "_id" : "EEE", "averageMarks" : 74.5 }
+{ "_id" : "ECE", "averageMarks" : 83 }
+{ "_id" : "CSE", "averageMarks" : 85.5 }
+
+> db.students.aggregate([
+...   {
+...     $group: {
+...       _id: "$branch",
+...       totalMarks: { $sum: "$marks" }
+...     }
+...   }
+... ])
+{ "_id" : "EEE", "totalMarks" : 149 }
+{ "_id" : "ECE", "totalMarks" : 166 }
+{ "_id" : "CSE", "totalMarks" : 342 }
+> 
+> 
+> db.students.aggregate([
+...   {
+...     $group: {
+...       _id: "$branch",
+...       studentCount: { $sum: 1 }
+...     }
+...   }
+... ])
+{ "_id" : "EEE", "studentCount" : 2 }
+{ "_id" : "ECE", "studentCount" : 2 }
+{ "_id" : "CSE", "studentCount" : 4 }
+> 
+> 
+> db.students.aggregate([
+...   {
+...     $group: {
+...       _id: "$branch",
+...       maxMarks: { $max: "$marks" }
+...     }
+...   }
+... ])
+{ "_id" : "EEE", "maxMarks" : 80 }
+{ "_id" : "ECE", "maxMarks" : 88 }
+{ "_id" : "CSE", "maxMarks" : 92 }
+> 
+> 
+> db.students.aggregate([
+...   {
+...     $addFields: {
+...       grade: {
+...         $switch: {
+...           branches: [
+...             { case: { $gte: ["$marks", 90] }, then: "A" },
+...             { case: { $gte: ["$marks", 80] }, then: "B" },
+...             { case: { $gte: ["$marks", 70] }, then: "C" }
+...           ],
+...           default: "D"
+...         }
+...       }
+...     }
+...   }
+... ])
+{ "_id" : ObjectId("68d3842654be54f06df6ed6d"), "roll_no" : 101, "name" : "Alice", "branch" : "CSE", "marks" : 85, "grade" : "B" }
+{ "_id" : ObjectId("68d3842654be54f06df6ed6e"), "roll_no" : 102, "name" : "Bob", "branch" : "ECE", "marks" : 78, "grade" : "C" }
+{ "_id" : ObjectId("68d3842654be54f06df6ed6f"), "roll_no" : 103, "name" : "Charlie", "branch" : "CSE", "marks" : 92, "grade" : "A" }
+{ "_id" : ObjectId("68d3842654be54f06df6ed70"), "roll_no" : 104, "name" : "David", "branch" : "EEE", "marks" : 69, "grade" : "D" }
+{ "_id" : ObjectId("68d3842654be54f06df6ed71"), "roll_no" : 105, "name" : "Eve", "branch" : "CSE", "marks" : 74, "grade" : "C" }
+{ "_id" : ObjectId("68d3842654be54f06df6ed72"), "roll_no" : 106, "name" : "Frank", "branch" : "ECE", "marks" : 88, "grade" : "B" }
+{ "_id" : ObjectId("68d3842654be54f06df6ed73"), "roll_no" : 107, "name" : "Grace", "branch" : "EEE", "marks" : 80, "grade" : "B" }
+{ "_id" : ObjectId("68d3842654be54f06df6ed74"), "roll_no" : 108, "name" : "Hannah", "branch" : "CSE", "marks" : 91, "grade" : "A" }
+> 
+> 
+> 
+> 
+> db.students.createIndex({ branch: 1 })
+{
+	"createdCollectionAutomatically" : false,
+	"numIndexesBefore" : 1,
+	"numIndexesAfter" : 2,
+	"ok" : 1
+}
+> 
+> 
+> db.students.find({ branch: "CSE" })
+{ "_id" : ObjectId("68d3842654be54f06df6ed6d"), "roll_no" : 101, "name" : "Alice", "branch" : "CSE", "marks" : 85 }
+{ "_id" : ObjectId("68d3842654be54f06df6ed6f"), "roll_no" : 103, "name" : "Charlie", "branch" : "CSE", "marks" : 92 }
+{ "_id" : ObjectId("68d3842654be54f06df6ed71"), "roll_no" : 105, "name" : "Eve", "branch" : "CSE", "marks" : 74 }
+{ "_id" : ObjectId("68d3842654be54f06df6ed74"), "roll_no" : 108, "name" : "Hannah", "branch" : "CSE", "marks" : 91 }
+> 
+> 
+> 
+> db.students.createIndex({ marks: -1 })
+{
+	"createdCollectionAutomatically" : false,
+	"numIndexesBefore" : 2,
+	"numIndexesAfter" : 3,
+	"ok" : 1
+}
+> 
+> 
+> 
+> 
+> db.students.find().sort({ marks: -1 })
+{ "_id" : ObjectId("68d3842654be54f06df6ed6f"), "roll_no" : 103, "name" : "Charlie", "branch" : "CSE", "marks" : 92 }
+{ "_id" : ObjectId("68d3842654be54f06df6ed74"), "roll_no" : 108, "name" : "Hannah", "branch" : "CSE", "marks" : 91 }
+{ "_id" : ObjectId("68d3842654be54f06df6ed72"), "roll_no" : 106, "name" : "Frank", "branch" : "ECE", "marks" : 88 }
+{ "_id" : ObjectId("68d3842654be54f06df6ed6d"), "roll_no" : 101, "name" : "Alice", "branch" : "CSE", "marks" : 85 }
+{ "_id" : ObjectId("68d3842654be54f06df6ed73"), "roll_no" : 107, "name" : "Grace", "branch" : "EEE", "marks" : 80 }
+{ "_id" : ObjectId("68d3842654be54f06df6ed6e"), "roll_no" : 102, "name" : "Bob", "branch" : "ECE", "marks" : 78 }
+{ "_id" : ObjectId("68d3842654be54f06df6ed71"), "roll_no" : 105, "name" : "Eve", "branch" : "CSE", "marks" : 74 }
+{ "_id" : ObjectId("68d3842654be54f06df6ed70"), "roll_no" : 104, "name" : "David", "branch" : "EEE", "marks" : 69 }
+> 
+> 
+> 
+> 
+> db.students.createIndex({ branch: 1, marks: -1 })
+{
+	"createdCollectionAutomatically" : false,
+	"numIndexesBefore" : 3,
+	"numIndexesAfter" : 4,
+	"ok" : 1
+}
+> 
+> 
+> 
+> 
+> db.students.find({ branch: "CSE" }).sort({ marks: -1 })
+{ "_id" : ObjectId("68d3842654be54f06df6ed6f"), "roll_no" : 103, "name" : "Charlie", "branch" : "CSE", "marks" : 92 }
+{ "_id" : ObjectId("68d3842654be54f06df6ed74"), "roll_no" : 108, "name" : "Hannah", "branch" : "CSE", "marks" : 91 }
+{ "_id" : ObjectId("68d3842654be54f06df6ed6d"), "roll_no" : 101, "name" : "Alice", "branch" : "CSE", "marks" : 85 }
+{ "_id" : ObjectId("68d3842654be54f06df6ed71"), "roll_no" : 105, "name" : "Eve", "branch" : "CSE", "marks" : 74 }
+> 
+> 
+> 
+> 
+> db.students.find({ branch: "CSE" }).explain("executionStats")
+{
+	"queryPlanner" : {
+		"plannerVersion" : 1,
+		"namespace" : "TEB-46.students",
+		"indexFilterSet" : false,
+		"parsedQuery" : {
+			"branch" : {
+				"$eq" : "CSE"
+			}
+		},
+		"winningPlan" : {
+			"stage" : "FETCH",
+			"inputStage" : {
+				"stage" : "IXSCAN",
+				"keyPattern" : {
+					"branch" : 1,
+					"marks" : -1
+				},
+				"indexName" : "branch_1_marks_-1",
+				"isMultiKey" : false,
+				"multiKeyPaths" : {
+					"branch" : [ ],
+					"marks" : [ ]
+				},
+				"isUnique" : false,
+				"isSparse" : false,
+				"isPartial" : false,
+				"indexVersion" : 2,
+				"direction" : "forward",
+				"indexBounds" : {
+					"branch" : [
+						"[\"CSE\", \"CSE\"]"
+					],
+					"marks" : [
+						"[MaxKey, MinKey]"
+					]
+				}
+			}
+		},
+		"rejectedPlans" : [
+			{
+				"stage" : "FETCH",
+				"inputStage" : {
+					"stage" : "IXSCAN",
+					"keyPattern" : {
+						"branch" : 1
+					},
+					"indexName" : "branch_1",
+					"isMultiKey" : false,
+					"multiKeyPaths" : {
+						"branch" : [ ]
+					},
+					"isUnique" : false,
+					"isSparse" : false,
+					"isPartial" : false,
+					"indexVersion" : 2,
+					"direction" : "forward",
+					"indexBounds" : {
+						"branch" : [
+							"[\"CSE\", \"CSE\"]"
+						]
+					}
+				}
+			}
+		]
+	},
+	"executionStats" : {
+		"executionSuccess" : true,
+		"nReturned" : 4,
+		"executionTimeMillis" : 15,
+		"totalKeysExamined" : 4,
+		"totalDocsExamined" : 4,
+		"executionStages" : {
+			"stage" : "FETCH",
+			"nReturned" : 4,
+			"executionTimeMillisEstimate" : 0,
+			"works" : 6,
+			"advanced" : 4,
+			"needTime" : 0,
+			"needYield" : 0,
+			"saveState" : 0,
+			"restoreState" : 0,
+			"isEOF" : 1,
+			"invalidates" : 0,
+			"docsExamined" : 4,
+			"alreadyHasObj" : 0,
+			"inputStage" : {
+				"stage" : "IXSCAN",
+				"nReturned" : 4,
+				"executionTimeMillisEstimate" : 0,
+				"works" : 5,
+				"advanced" : 4,
+				"needTime" : 0,
+				"needYield" : 0,
+				"saveState" : 0,
+				"restoreState" : 0,
+				"isEOF" : 1,
+				"invalidates" : 0,
+				"keyPattern" : {
+					"branch" : 1,
+					"marks" : -1
+				},
+				"indexName" : "branch_1_marks_-1",
+				"isMultiKey" : false,
+				"multiKeyPaths" : {
+					"branch" : [ ],
+					"marks" : [ ]
+				},
+				"isUnique" : false,
+				"isSparse" : false,
+				"isPartial" : false,
+				"indexVersion" : 2,
+				"direction" : "forward",
+				"indexBounds" : {
+					"branch" : [
+						"[\"CSE\", \"CSE\"]"
+					],
+					"marks" : [
+						"[MaxKey, MinKey]"
+					]
+				},
+				"keysExamined" : 4,
+				"seeks" : 1,
+				"dupsTested" : 0,
+				"dupsDropped" : 0,
+				"seenInvalidated" : 0
+			}
+		}
+	},
+	"serverInfo" : {
+		"host" : "gescoe-OptiPlex-3010",
+		"port" : 27017,
+		"version" : "3.6.3",
+		"gitVersion" : "9586e557d54ef70f9ca4b43c26892cd55257e1a5"
+	},
+	"ok" : 1
+}
+> 
+> 
+> 
+> 
+> db.students.dropIndex({ branch: 1 })
+{ "nIndexesWas" : 4, "ok" : 1 }
+> 
+> 
+> 
+> db.students.createIndex({ branch: 1 })
+{
+	"createdCollectionAutomatically" : false,
+	"numIndexesBefore" : 3,
+	"numIndexesAfter" : 4,
+	"ok" : 1
+}
+
+> db.students.find({ branch: "CSE" })
+{ "_id" : ObjectId("68d3842654be54f06df6ed6d"), "roll_no" : 101, "name" : "Alice", "branch" : "CSE", "marks" : 85 }
+{ "_id" : ObjectId("68d3842654be54f06df6ed6f"), "roll_no" : 103, "name" : "Charlie", "branch" : "CSE", "marks" : 92 }
+{ "_id" : ObjectId("68d3842654be54f06df6ed71"), "roll_no" : 105, "name" : "Eve", "branch" : "CSE", "marks" : 74 }
+{ "_id" : ObjectId("68d3842654be54f06df6ed74"), "roll_no" : 108, "name" : "Hannah", "branch" : "CSE", "marks" : 91 }
+> 
+> 
+> db.students.find().sort({ marks: 1})
+{ "_id" : ObjectId("68d3842654be54f06df6ed70"), "roll_no" : 104, "name" : "David", "branch" : "EEE", "marks" : 69 }
+{ "_id" : ObjectId("68d3842654be54f06df6ed71"), "roll_no" : 105, "name" : "Eve", "branch" : "CSE", "marks" : 74 }
+{ "_id" : ObjectId("68d3842654be54f06df6ed6e"), "roll_no" : 102, "name" : "Bob", "branch" : "ECE", "marks" : 78 }
+{ "_id" : ObjectId("68d3842654be54f06df6ed73"), "roll_no" : 107, "name" : "Grace", "branch" : "EEE", "marks" : 80 }
+{ "_id" : ObjectId("68d3842654be54f06df6ed6d"), "roll_no" : 101, "name" : "Alice", "branch" : "CSE", "marks" : 85 }
+{ "_id" : ObjectId("68d3842654be54f06df6ed72"), "roll_no" : 106, "name" : "Frank", "branch" : "ECE", "marks" : 88 }
+{ "_id" : ObjectId("68d3842654be54f06df6ed74"), "roll_no" : 108, "name" : "Hannah", "branch" : "CSE", "marks" : 91 }
+{ "_id" : ObjectId("68d3842654be54f06df6ed6f"), "roll_no" : 103, "name" : "Charlie", "branch" : "CSE", "marks" : 92 }
+> 
+
+
+> 
+> 
+
+> db.students.find().pretty()
+{
+	"_id" : ObjectId("68d3842654be54f06df6ed6d"),
+	"roll_no" : 101,
+	"name" : "Alice",
+	"branch" : "CSE",
+	"marks" : 85
+}
+{
+	"_id" : ObjectId("68d3842654be54f06df6ed6e"),
+	"roll_no" : 102,
+	"name" : "Bob",
+	"branch" : "ECE",
+	"marks" : 78
+}
+{
+	"_id" : ObjectId("68d3842654be54f06df6ed6f"),
+	"roll_no" : 103,
+	"name" : "Charlie",
+	"branch" : "CSE",
+	"marks" : 92
+}
+{
+	"_id" : ObjectId("68d3842654be54f06df6ed70"),
+	"roll_no" : 104,
+	"name" : "David",
+	"branch" : "EEE",
+	"marks" : 69
+}
+{
+	"_id" : ObjectId("68d3842654be54f06df6ed71"),
+	"roll_no" : 105,
+	"name" : "Eve",
+	"branch" : "CSE",
+	"marks" : 74
+}
+{
+	"_id" : ObjectId("68d3842654be54f06df6ed72"),
+	"roll_no" : 106,
+	"name" : "Frank",
+	"branch" : "ECE",
+	"marks" : 88
+}
+{
+	"_id" : ObjectId("68d3842654be54f06df6ed73"),
+	"roll_no" : 107,
+	"name" : "Grace",
+	"branch" : "EEE",
+	"marks" : 80
+}
+{
+	"_id" : ObjectId("68d3842654be54f06df6ed74"),
+	"roll_no" : 108,
+	"name" : "Hannah",
+	"branch" : "CSE",
+	"marks" : 91
+}
+> db.students.find({
+...   branch: "ECE",
+...   marks: { $gte: 75, $lte: 90 }
+... })
+{ "_id" : ObjectId("68d3842654be54f06df6ed72"), "roll_no" : 106, "name" : "Frank", "branch" : "ECE", "marks" : 88 }
+{ "_id" : ObjectId("68d3842654be54f06df6ed6e"), "roll_no" : 102, "name" : "Bob", "branch" : "ECE", "marks" : 78 }
+> 
+> 
+> 
+> db.students.find({ marks: { $lte: 80 } })
+{ "_id" : ObjectId("68d3842654be54f06df6ed73"), "roll_no" : 107, "name" : "Grace", "branch" : "EEE", "marks" : 80 }
+{ "_id" : ObjectId("68d3842654be54f06df6ed6e"), "roll_no" : 102, "name" : "Bob", "branch" : "ECE", "marks" : 78 }
+{ "_id" : ObjectId("68d3842654be54f06df6ed71"), "roll_no" : 105, "name" : "Eve", "branch" : "CSE", "marks" : 74 }
+{ "_id" : ObjectId("68d3842654be54f06df6ed70"), "roll_no" : 104, "name" : "David", "branch" : "EEE", "marks" : 69 }
+> 
+> 
+> db.students.find({ marks: { $gte: 85 } })
+{ "_id" : ObjectId("68d3842654be54f06df6ed6f"), "roll_no" : 103, "name" : "Charlie", "branch" : "CSE", "marks" : 92 }
+{ "_id" : ObjectId("68d3842654be54f06df6ed74"), "roll_no" : 108, "name" : "Hannah", "branch" : "CSE", "marks" : 91 }
+{ "_id" : ObjectId("68d3842654be54f06df6ed72"), "roll_no" : 106, "name" : "Frank", "branch" : "ECE", "marks" : 88 }
+{ "_id" : ObjectId("68d3842654be54f06df6ed6d"), "roll_no" : 101, "name" : "Alice", "branch" : "CSE", "marks" : 85 }
+> 
+> 
+> 
+> 
+> db.students.find({ marks: { $lt: 90 } })
+{ "_id" : ObjectId("68d3842654be54f06df6ed72"), "roll_no" : 106, "name" : "Frank", "branch" : "ECE", "marks" : 88 }
+{ "_id" : ObjectId("68d3842654be54f06df6ed6d"), "roll_no" : 101, "name" : "Alice", "branch" : "CSE", "marks" : 85 }
+{ "_id" : ObjectId("68d3842654be54f06df6ed73"), "roll_no" : 107, "name" : "Grace", "branch" : "EEE", "marks" : 80 }
+{ "_id" : ObjectId("68d3842654be54f06df6ed6e"), "roll_no" : 102, "name" : "Bob", "branch" : "ECE", "marks" : 78 }
+{ "_id" : ObjectId("68d3842654be54f06df6ed71"), "roll_no" : 105, "name" : "Eve", "branch" : "CSE", "marks" : 74 }
+{ "_id" : ObjectId("68d3842654be54f06df6ed70"), "roll_no" : 104, "name" : "David", "branch" : "EEE", "marks" : 69 }
+> 
+> 
+> 
+> 
+> db.students.find({ marks: { $gte: 70, $lt: 90 } })
+{ "_id" : ObjectId("68d3842654be54f06df6ed72"), "roll_no" : 106, "name" : "Frank", "branch" : "ECE", "marks" : 88 }
+{ "_id" : ObjectId("68d3842654be54f06df6ed6d"), "roll_no" : 101, "name" : "Alice", "branch" : "CSE", "marks" : 85 }
+{ "_id" : ObjectId("68d3842654be54f06df6ed73"), "roll_no" : 107, "name" : "Grace", "branch" : "EEE", "marks" : 80 }
+{ "_id" : ObjectId("68d3842654be54f06df6ed6e"), "roll_no" : 102, "name" : "Bob", "branch" : "ECE", "marks" : 78 }
+{ "_id" : ObjectId("68d3842654be54f06df6ed71"), "roll_no" : 105, "name" : "Eve", "branch" : "CSE", "marks" : 74 }
+
+
